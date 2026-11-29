@@ -76,9 +76,6 @@ thirdparties/
 
 # Pixi
 .pixi/
-pixi.lock
-**/pixi.lock
-!/pixi.lock
 
 # Editor
 .zed/
@@ -86,4 +83,12 @@ pixi.lock
 # Misc
 files.txt
 **/files.txt
+
+# Coverage reports
+coverage/
+
+# Personal agent files
+CLAUDE.local.md
+.claude/settings.local.json
+.agents/
 test-results/

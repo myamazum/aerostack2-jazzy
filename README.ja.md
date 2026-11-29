@@ -1,8 +1,8 @@
 [English](README.md) | **日本語**
 
-[![arXiv](https://img.shields.io/badge/arXiv-2303.18237-b31b1b.svg)](https://arxiv.org/abs/2303.18237) [![License](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause) [![Build Status ROS2 Package](https://build.ros2.org/job/Hbin_uJ64__aerostack2__ubuntu_jammy_amd64__binary/badge/icon)](https://build.ros2.org/job/Hbin_uJ64__aerostack2__ubuntu_jammy_amd64__binary/) [![codecov_test](https://github.com/aerostack2/aerostack2/actions/workflows/codecov_test.yaml/badge.svg)](https://github.com/aerostack2/aerostack2/actions/workflows/codecov_test.yaml) [![humble](https://github.com/aerostack2/aerostack2/actions/workflows/build-humble.yaml/badge.svg)](https://github.com/aerostack2/aerostack2/actions/workflows/build-humble.yaml) [![Pixi Badge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/prefix-dev/pixi/main/assets/badge/v0.json)](https://pixi.sh)
+[![arXiv](https://img.shields.io/badge/arXiv-2303.18237-b31b1b.svg)](https://arxiv.org/abs/2303.18237) [![License](https://img.shields.io/badge/License-BSD_3--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause) [![Build Status ROS2 Package](https://build.ros2.org/job/Hbin_uJ64__aerostack2__ubuntu_jammy_amd64__binary/badge/icon)](https://build.ros2.org/job/Hbin_uJ64__aerostack2__ubuntu_jammy_amd64__binary/) [![codecov_test](https://github.com/aerostack2/aerostack2/actions/workflows/coverage.yaml/badge.svg)](https://github.com/aerostack2/aerostack2/actions/workflows/coverage.yaml) [![humble](https://github.com/aerostack2/aerostack2/actions/workflows/ci.yaml/badge.svg)](https://github.com/aerostack2/aerostack2/actions/workflows/ci.yaml) [![Pixi Badge](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/prefix-dev/pixi/main/assets/badge/v0.json)](https://pixi.sh)
 
-この fork の CI（`main`）: [![jazzy](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/build-jazzy.yaml/badge.svg?branch=main)](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/build-jazzy.yaml) [![pixi](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/pixi-build.yaml/badge.svg?branch=main)](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/pixi-build.yaml)
+この fork の CI（`main`）: [![jazzy](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/ci.yaml) [![pixi](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/pixi-build-workspace.yaml/badge.svg?branch=main)](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/pixi-build-workspace.yaml)
 
 # Aerostack2 — aerostack2-jazzy fork
 
@@ -16,18 +16,19 @@ Aerostack2 は、複数の飛行ロボットによる自律システムの開発
 Humble を基盤とする Aerostack2 の利用環境を更新し、既存の Ubuntu 22.04 環境を含む
 **Ubuntu 22.04／24.04 上で、Pixi / RoboStack を通じて ROS 2 Jazzy を利用する**ことが目的です。
 この fork では、Jazzy の既定化、依存関係の修正、通信タイムアウト、回帰テストを追加しています。
-ビルドと回帰テストは Ubuntu 22.04.5 で実施済みです。Ubuntu 24.04 も利用対象ですが、
+過去のリビジョンのビルドと回帰テストは Ubuntu 22.04.5 で実施済みです。
+現在のリビジョンに対する確認範囲は [検証記録](docs/jazzy/VERIFICATION.md) を参照してください。Ubuntu 24.04 も利用対象ですが、
 同ホスト上での動作は未検証です。
 
 ### fork のパッチを上流 main に適用する
 
-[統合パッチ](patch/aerostack2-jazzy-r2.patch) には、この fork で管理する追加・修正が含まれます。
+[統合パッチ](patch/aerostack2-jazzy-r3.patch) には、この fork で管理する追加・修正が含まれます。
 対象は Pixi/Jazzy 設定と lock ファイル、依存関係の修正、通信タイムアウト、テスト、CI、
 ドキュメントです。以前の Jazzy 対応パッチと通信タイムアウトパッチは統合済みなので、
 適用するパッチはこの1件です。ビルド成果物とローカルのテストログは含みません。
 
 適用先は上流 `main` のコミット
-[`19c397309c6a41b279e6b551818ec12605cfcecc`](https://github.com/aerostack2/aerostack2/commit/19c397309c6a41b279e6b551818ec12605cfcecc)
+[`20009f4b80c5485f669f4d49121973b07a67daca`](https://github.com/aerostack2/aerostack2/commit/20009f4b80c5485f669f4d49121973b07a67daca)
 です。この上流コミットには、既に Jazzy 用 CI、Dockerfile、Pixi の `jazzy` 環境が含まれています。
 この fork は、それらの既存の対応を基に追加修正を行っています。
 パッチは、このコミットをチェックアウトした未変更の作業ツリーへ適用してください。
@@ -36,8 +37,8 @@ Humble を基盤とする Aerostack2 の利用環境を更新し、既存の Ubu
 上記コミットの作業ツリーで、ダウンロードしたパッチを次のように適用します。
 
 ```bash
-git apply --check /absolute/path/to/aerostack2-jazzy-r2.patch
-git apply /absolute/path/to/aerostack2-jazzy-r2.patch
+git apply --check /absolute/path/to/aerostack2-jazzy-r3.patch
+git apply /absolute/path/to/aerostack2-jazzy-r3.patch
 ```
 
 この fork のソースには、既にパッチの変更が反映されています。
@@ -52,13 +53,14 @@ Humble も `pixi run -e humble ...` や Humble 用 Docker タスクで利用で�
 別行の「**この fork の CI**」バッジは、この fork の `main` のワークフロー実行結果を示します。
 `jazzy` は ROS/colcon によるビルドとテスト、`pixi` は複数プラットフォームでの
 Humble／Jazzy の Pixi 環境のビルドと、Linux x86_64 の Jazzy 回帰テストを実行します。
+上流のパッケージ単位 Pixi CI も保持しています。
 各バッジは、対応するワークフローが成功したときに `passing` と表示されます。
 ローカルでの確認結果は [検証記録](docs/jazzy/VERIFICATION.md) を参照してください。
 
-上流から引き継いだ `docker-nightly` と `docker-release` の公開用ジョブは、
+上流から引き継いだ `docker` と `pixi-release` の公開用ジョブは、
 上流の `aerostack2/aerostack2` だけで実行し、この fork ではスキップします。
 Jazzy と Pixi の検証に Docker Hub の公開用認証情報は不要です。
-`docker-build` は pull request または手動実行で、公開せずにイメージをビルド検証します。
+`docker` は pull request で公開せずにイメージをビルド検証します。
 
 確認手順とプラットフォームごとの未完了項目は
 [Jazzy のセットアップと回帰テスト](docs/jazzy/README.md) に記載しています。
@@ -66,7 +68,7 @@ Jazzy と Pixi の検証に Docker Hub の公開用認証情報は不要です�
 
 ## Pixi / ROS 2 Jazzy（fork のセットアップ）
 
-Pixi 0.81.0 以上を使用してください。apt 版 ROS のセットアップを source していないシェルで、
+Pixi 0.83.0 以上を使用してください。apt 版 ROS のセットアップを source していないシェルで、
 このリポジトリのルートから実行します。
 
 ```bash

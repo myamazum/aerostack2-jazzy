@@ -1,7 +1,7 @@
 # Jazzy用の既定設定と回帰テスト
 
 対象: `aerostack2/aerostack2` の main、コミット
-`19c397309c6a41b279e6b551818ec12605cfcecc`（2026-09-17に取得した参照）。
+`20009f4b80c5485f669f4d49121973b07a67daca`（2026-11-29に取得した参照）。
 
 ## 対応範囲
 
@@ -9,7 +9,7 @@
 ROS 2 Jazzy版のAerostack2を利用することを目的としています。既存のUbuntu 22.04環境でも
 利用できるようにすることが主要な動機です。実際のビルド・回帰検証はUbuntu 22.04.5で
 実施しており、Ubuntu 24.04ホスト上ではまだ実施していません。
-配布する [統合パッチ](../../patch/aerostack2-jazzy-r2.patch) の適用先は上記の
+配布する [統合パッチ](../../patch/aerostack2-jazzy-r3.patch) の適用先は上記の
 上流mainのコミットです。別途用意しているDocker経路はUbuntu 24.04を使いますが、
 今回のローカル検証では実行していません。
 
@@ -21,13 +21,13 @@ ROS 2 Jazzy版のAerostack2を利用することを目的としています。�
 このリポジトリでの追加実装・検証結果は [検証記録](VERIFICATION.md) に記載します。
 
 `as2_platform_crazyflie`、CrazySim、MuJoCo、cflibのソースはこの差分に含みません。
-上流のJazzy準備Issue #852とJazzy CIではCrazyflieプラットフォームが未完了/TODOです。
+上流CIには現在CrazyflieプラットフォームのJazzyビルドも含まれています。
 このパッチだけで既存のCrazySim複数機環境がAS2へ接続されるわけではありません。
 
 ## Pixi / RoboStack
 
 Humbleやapt版ROSをsourceしていない新しいシェルで実行してください。
-Pixi 0.81.0以上が必要です。CIは0.81.0に固定しています。
+Pixi 0.83.0以上が必要です。CIは0.83.0に固定しています。
 AS2ルートのmanifestを明示し、親の`drone_ws/pixi.toml`や別の子manifestを
 誤って選択しないようにします。
 
@@ -49,7 +49,8 @@ Pixiでinstallしただけの状態に、rootの`colcon test`を実行しても
 `pixi run --as-is jazzy-check` だけでも同じ確認ができます。`jazzy-check` はROSノードを
 起動せず、全AS2パッケージのament登録先、Python APIのimport先、生成action型の
 CDR往復変換を確認します。`ros2 run` / `ros2 launch` のCLIも明示的に導入します。
-既存の `pixi-build.yaml` CIにこの確認とLinux x86_64上のPixi回帰テストを追加しています。
+`pixi-build-workspace.yaml` CIにこの確認とLinux x86_64上のPixi回帰テストを追加し、
+上流のパッケージ単位 `pixi-build.yaml` CIも保持しています。
 `--as-is` はインストール済み環境を更新せず実行します。ソースや依存を変更した場合は、
 先に対象環境の `pixi install` を実行してください。
 
@@ -70,7 +71,7 @@ AS2_TEST_DOMAIN_ID=71 AS2_TEST_RESULTS_DIR=/tmp/as2-jazzy-pixi-results \
 この経路は、そのPixi環境で選択されているRMWで実行します。Cyclone DDSを含む
 2種類のRMW比較は、下記Docker/apt CIで明示的に実施します。Pixi環境への
 両方のDDS実装の導入・解決確認までは本パッチで行っていません。
-ルートの `pixi.lock` はPixi 0.81.0で生成し、Gitの保存対象にしています。
+ルートの `pixi.lock` はPixi 0.83.0で生成し、Gitの保存対象にしています。
 同じ解決結果を使用する場合は `pixi install --locked -e jazzy` を実行してください。
 
 ## Docker / Ubuntu 24.04 + Jazzy
@@ -80,8 +81,8 @@ AS2_TEST_DOMAIN_ID=71 AS2_TEST_RESULTS_DIR=/tmp/as2-jazzy-pixi-results \
 
 ```bash
 cd "$AS2"
-docker build --build-arg BUILD_TESTING=ON \
-  -f docker/jazzy/Dockerfile -t as2-jazzy-under-test:local .
+docker build --build-arg ROS_DISTRO=jazzy --build-arg BUILD_TESTING=ON \
+  -f docker/Dockerfile -t as2-jazzy-under-test:local .
 docker build -f docker/jazzy/Dockerfile.regression \
   -t as2-jazzy-regression:local .
 
@@ -102,7 +103,7 @@ done
 JUnit XMLと既存テストの要約を保存します。GUI・GPU・機体は必要ありません。
 
 追加のGitHub Actions `jazzy-regression.yaml` は、この手順を両RMWで実行します。
-上流の`build-jazzy.yaml`と`build-humble.yaml`は変更していません。
+上流の`ci.yaml`と再利用可能な`ros-monorepo-ci.yaml`によるHumble/Jazzy検証も保持しています。
 ベースDockerイメージ、aptパッケージ、GitHub Actionsは完全な版固定ではありません。
 認定用記録にはDocker digest、`dpkg-query -W`、RMW設定も保存してください。
 
@@ -118,7 +119,7 @@ JUnit XMLと既存テストの要約を保存します。GUI・GPU・機体は�
 | clock | AS2ノードのROS時刻の進行・停止・後退 | C++制御器の時刻後退処理 |
 | BehaviorHandler | 模擬Takeoff actionへのgoal、feedback、成功・拒否・中断結果、pause/modify/resume/stopサービス | C++ BehaviorServer、ROS cancel_goal、飛行制御・姿勢応答 |
 
-Ubuntu 22.04 / Linux x86_64のPixi環境では、静的17件・追加ROS20件・
+2026-09-17の旧リビジョンでは、Ubuntu 22.04 / Linux x86_64のPixi環境で静的17件・追加ROS20件・
 通信タイムアウト単体11件の計48件が合格しました。
 実行環境・依存修正は [検証記録](VERIFICATION.md) を参照してください。
 テストはAS2の実コードを呼びますが、相手は模擬ROSエンドポイントです。
@@ -150,10 +151,10 @@ watchdog、フェイルセーフ動作そのものを実装・認定するもの
 
 ## 上流の確認資料
 
-- https://github.com/aerostack2/aerostack2/commit/19c397309c6a41b279e6b551818ec12605cfcecc
-- https://github.com/aerostack2/aerostack2/blob/19c397309c6a41b279e6b551818ec12605cfcecc/.github/workflows/build-jazzy.yaml
-- https://github.com/aerostack2/aerostack2/blob/19c397309c6a41b279e6b551818ec12605cfcecc/pixi.toml
-- https://github.com/aerostack2/aerostack2/blob/19c397309c6a41b279e6b551818ec12605cfcecc/docker/jazzy/Dockerfile
+- https://github.com/aerostack2/aerostack2/commit/20009f4b80c5485f669f4d49121973b07a67daca
+- https://github.com/aerostack2/aerostack2/blob/20009f4b80c5485f669f4d49121973b07a67daca/.github/workflows/ci.yaml
+- https://github.com/aerostack2/aerostack2/blob/20009f4b80c5485f669f4d49121973b07a67daca/pixi.toml
+- https://github.com/aerostack2/aerostack2/blob/20009f4b80c5485f669f4d49121973b07a67daca/docker/Dockerfile
 - https://github.com/aerostack2/aerostack2/issues/852
-- https://github.com/aerostack2/aerostack2/blob/19c397309c6a41b279e6b551818ec12605cfcecc/as2_python_api/as2_python_api/service_clients/service_handler.py
-- https://github.com/aerostack2/aerostack2/blob/19c397309c6a41b279e6b551818ec12605cfcecc/as2_python_api/as2_python_api/behavior_actions/behavior_handler.py
+- https://github.com/aerostack2/aerostack2/blob/20009f4b80c5485f669f4d49121973b07a67daca/as2_python_api/as2_python_api/service_clients/service_handler.py
+- https://github.com/aerostack2/aerostack2/blob/20009f4b80c5485f669f4d49121973b07a67daca/as2_python_api/as2_python_api/behavior_actions/behavior_handler.py

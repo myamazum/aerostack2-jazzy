@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# First build docker/jazzy/Dockerfile from the patched checkout.
+# First build docker/Dockerfile with ROS_DISTRO=jazzy from the patched checkout.
 ARG BASE_IMAGE=as2-jazzy-under-test:local
 FROM ${BASE_IMAGE}
 USER root

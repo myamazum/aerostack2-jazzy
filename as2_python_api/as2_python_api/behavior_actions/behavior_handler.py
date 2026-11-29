@@ -151,11 +151,10 @@ class BehaviorHandler(abc.ABC):
         """
         Behavior result status.
 
-        :raises self.ResultUnknown: on result not ready
-        :return: rclpy.GoalStatus
+        :return: rclpy.GoalStatus, or STATUS_UNKNOWN before a result arrives
         """
         if self.__result is None:
-            raise self.ResultUnknown('Result not received yet')
+            return GoalStatus.STATUS_UNKNOWN
         return self.__result.status
 
     @property
@@ -233,6 +232,7 @@ class BehaviorHandler(abc.ABC):
         :rtype: bool
         """
         self.__ensure_action_available()
+        self.__result = None
 
         send_goal_future = self.__action_client.send_goal_async(
             goal_msg, feedback_callback=self.__feedback_callback
@@ -338,7 +338,7 @@ class BehaviorHandler(abc.ABC):
         :rtype: bool
         """
         if self.__goal_handle is None:
-            raise self.ResultUnknown('No accepted goal')
+            return False
 
         result_future = self.__goal_handle.get_result_async()
         idle_since = None

@@ -29,17 +29,18 @@ def test_distro_channels_are_not_mixed():
 def test_docker_wrappers_select_local_jazzy_image():
     tasks = manifest()['tasks']
     assert tasks['docker:build'].endswith('build jazzy')
-    assert tasks['docker:run'].endswith('aerostack2/jazzy')
+    assert tasks['docker:run'].endswith('aerostack2/aerostack2:jazzy')
     assert tasks['docker:build-humble'].endswith('build humble')
-    assert tasks['docker:run-humble'].endswith('aerostack2/humble')
+    assert tasks['docker:run-humble'].endswith('aerostack2/aerostack2:humble')
     assert 'docker:pull-humble' in tasks
 
 
 def test_rosdep_is_explicit_and_does_not_continue_after_errors():
-    text = (ROOT / 'docker/jazzy/Dockerfile').read_text()
-    assert 'FROM osrf/ros:jazzy-desktop' in text
+    text = (ROOT / 'docker/Dockerfile').read_text()
+    assert 'ARG ROS_DISTRO=jazzy' in text
+    assert 'FROM ros:${ROS_DISTRO}-ros-base' in text
     command = next(line for line in text.splitlines() if 'rosdep install ' in line)
-    assert '--rosdistro jazzy' in command
+    assert '--rosdistro ${ROS_DISTRO}' in command
     assert '-r' not in command.split()
     assert 'ARG BUILD_TESTING=ON' in text
     assert '-DBUILD_TESTING=${BUILD_TESTING}' in text

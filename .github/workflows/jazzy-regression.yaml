@@ -24,11 +24,11 @@ jobs:
       matrix:
         rmw: [rmw_fastrtps_cpp, rmw_cyclonedds_cpp]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build this checkout with testing enabled
         run: |
-          docker build --build-arg BUILD_TESTING=ON \
-            -f docker/jazzy/Dockerfile -t as2-jazzy-under-test:local .
+          docker build --build-arg ROS_DISTRO=jazzy --build-arg BUILD_TESTING=ON \
+            -f docker/Dockerfile -t as2-jazzy-under-test:local .
           docker build -f docker/jazzy/Dockerfile.regression \
             -t as2-jazzy-regression:local .
       - name: Run upstream tests and isolated AS2 protocol regressions
@@ -45,7 +45,7 @@ jobs:
             -c 'bash "$AEROSTACK2_PATH/scripts/jazzy/run_ci.sh"'
       - name: Preserve test reports even on failure
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jazzy-${{ matrix.rmw }}-test-results
           path: test-results/

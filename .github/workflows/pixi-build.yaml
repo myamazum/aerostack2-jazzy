@@ -2,66 +2,103 @@ name: pixi
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, review_requested, ready_for_review]
-    branches:
-      - main
-  push:
     branches:
       - main
   workflow_dispatch:
 
-# Cancel in-flight runs when a PR receives a new push; never cancel main builds.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    name: build-${{ matrix.env }}-${{ matrix.platform }}
-    runs-on: ${{ matrix.runner }}
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: plan
+        uses: ./.github/actions/colcon-plan
+        with:
+          exclude-packages: aerostack2
+          # pixi builds each package's dependencies from source in its own job.
+          split-root: "false"
+          ci-files: >-
+            .github/workflows/pixi-build.yaml
+            .github/actions/colcon-plan/
+            pixi.toml
+            pixi.lock
+
+  packages:
+    name: ${{ matrix.distro }} / ${{ matrix.job.package }}
+    needs: plan
+    if: needs.plan.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        env: [humble, jazzy]
-        platform: [linux-64, linux-aarch64, osx-arm64]
-        include:
-          - platform: linux-64
-            runner: ubuntu-latest
-          - platform: linux-aarch64
-            runner: ubuntu-24.04-arm
-          - platform: osx-arm64
-            runner: macos-14
-
+        distro: [humble, jazzy]
+        job: ${{ fromJSON(needs.plan.outputs.packages) }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install pixi
-        uses: prefix-dev/setup-pixi@v0.10.2
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
         with:
-          pixi-version: v0.81.0
+          pixi-version: v0.83.0
           run-install: false
+      - name: Build ${{ matrix.job.package }} for ${{ matrix.distro }}
+        env:
+          DISTRO: ${{ matrix.distro }}
+          PACKAGE_PATH: ${{ matrix.job.path }}
+        run: |
+          # pixi build has no --environment flag, so make the default env this distro.
+          pixi workspace environment add default --feature "$DISTRO" --force
+          pixi build --path "$PACKAGE_PATH/pixi.toml" --output-dir "$RUNNER_TEMP/pixi-packages"
 
-      - name: Build workspace
-        run: pixi install --locked -e ${{ matrix.env }}
+  lock:
+    name: lock file
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.83.0
+          run-install: false
+      - run: pixi lock --check
 
+  jazzy-regression:
+    name: Jazzy protocol regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.83.0
+          run-install: false
+      - name: Install the Jazzy test environment
+        run: pixi install --locked -e jazzy-tests
       - name: Check installed Jazzy packages
-        if: matrix.env == 'jazzy'
-        run: pixi run --as-is -e jazzy jazzy-check
-
-      - name: Run Jazzy protocol tests with Pixi
-        if: matrix.env == 'jazzy' && matrix.platform == 'linux-64'
-        timeout-minutes: 30
+        run: pixi run --as-is -e jazzy-tests jazzy-check
+      - name: Run isolated protocol regressions
         env:
           AS2_TEST_DOMAIN_ID: '71'
-        run: |
-          pixi install --locked -e jazzy-tests
-          pixi run --as-is -e jazzy-tests jazzy-test
-
-      - name: Preserve Pixi regression reports
-        if: always() && matrix.env == 'jazzy' && matrix.platform == 'linux-64'
-        uses: actions/upload-artifact@v4
+        run: pixi run --as-is -e jazzy-tests jazzy-test
+      - name: Preserve regression reports
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: pixi-jazzy-test-results
           path: test-results/
           if-no-files-found: warn
+
+  result:
+    needs: [plan, packages, lock, jazzy-regression]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every job passed or was skipped on purpose
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

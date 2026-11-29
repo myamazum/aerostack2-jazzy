@@ -193,6 +193,28 @@ class TestBehaviorHandlerTimeouts(unittest.TestCase):
 
         self.assertTrue(self.handler.start(object(), wait_result=True))
 
+    def test_result_status_is_unknown_before_a_goal(self):
+        self.assertEqual(self.handler.result_status, GoalStatus.STATUS_UNKNOWN)
+        with self.assertRaises(BehaviorHandler.ResultUnknown):
+            _ = self.handler.result
+
+    def test_wait_without_an_accepted_goal_returns_false(self):
+        self.assertFalse(self.handler.wait_to_result())
+
+    def test_new_goal_clears_previous_result(self):
+        result = MagicMock()
+        result.status = GoalStatus.STATUS_SUCCEEDED
+        result.result = object()
+        self.action_client.send_goal_future = FakeFuture(
+            result=FakeGoalHandle(result_future=FakeFuture(result=result))
+        )
+        self.assertTrue(self.handler.start(object(), wait_result=True))
+        self.assertEqual(self.handler.result_status, GoalStatus.STATUS_SUCCEEDED)
+
+        self.action_client.send_goal_future = FakeFuture(result=FakeGoalHandle())
+        self.assertTrue(self.handler.start(object(), wait_result=False))
+        self.assertEqual(self.handler.result_status, GoalStatus.STATUS_UNKNOWN)
+
     def test_destroy_releases_all_behavior_clients(self):
         self.handler.destroy()
 
