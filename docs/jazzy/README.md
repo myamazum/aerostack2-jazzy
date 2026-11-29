@@ -59,7 +59,7 @@ https://pixi.prefix.dev/latest/build/ros/
 RoboStackの環境構築上の注意:
 https://robostack.github.io/GettingStarted.html
 
-追加のROS回帰テスト:
+追加のROS回帰テスト（ROSの試験プラグインとの互換性のためpytest 8を使用）:
 
 ```bash
 pixi install --manifest-path "$AS2/pixi.toml" -e jazzy-tests

@@ -76,7 +76,8 @@ doxygen = "==1.18.0"
 
 # Optional tools for the isolated Jazzy protocol regressions.
 [feature.jazzy-tests.dependencies]
-pytest = ">=8,<10"
+# Jazzy launch_testing still uses the pytest collection hook's removed path argument.
+pytest = ">=8,<9"
 pytest-timeout = ">=2.3,<3"
 ros-jazzy-rosgraph-msgs = "*"
 

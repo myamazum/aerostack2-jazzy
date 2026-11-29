@@ -110,10 +110,10 @@ class SwarmBridge(Node):
         self._command_lock = threading.Lock()
         self._states: dict[str, DroneState] = {}
         self._endpoints: dict[str, DroneEndpoints] = {}
-        self._subscriptions: list[Any] = []
-        self._clients: list[Any] = []
-        self._publishers: list[Any] = []
-        self._action_clients: list[ActionClient] = []
+        self._drone_subscriptions: list[Any] = []
+        self._drone_clients: list[Any] = []
+        self._drone_publishers: list[Any] = []
+        self._drone_action_clients: list[ActionClient] = []
 
         for name in self._normalize_names(drones):
             self.add_drone(name)
@@ -147,7 +147,7 @@ class SwarmBridge(Node):
             self._states[name] = DroneState()
 
         prefix = f'/{name}'
-        self._subscriptions.extend(
+        self._drone_subscriptions.extend(
             [
                 self.create_subscription(
                     PlatformInfo,
@@ -178,9 +178,9 @@ class SwarmBridge(Node):
         alert = self.create_publisher(
             AlertEvent, f'{prefix}/alert_event', qos_profile_system_default
         )
-        self._clients.extend([arm, offboard])
-        self._action_clients.extend([takeoff, land, go_to])
-        self._publishers.append(alert)
+        self._drone_clients.extend([arm, offboard])
+        self._drone_action_clients.extend([takeoff, land, go_to])
+        self._drone_publishers.append(alert)
         self._endpoints[name] = DroneEndpoints(
             arm=arm,
             offboard=offboard,
@@ -567,11 +567,11 @@ class SwarmBridge(Node):
 
     def destroy_bridge(self) -> None:
         """Destroy explicitly-created ROS entities before destroying the node."""
-        for action_client in self._action_clients:
+        for action_client in self._drone_action_clients:
             action_client.destroy()
-        for client in self._clients:
+        for client in self._drone_clients:
             self.destroy_client(client)
-        for publisher in self._publishers:
+        for publisher in self._drone_publishers:
             self.destroy_publisher(publisher)
-        for subscription in self._subscriptions:
+        for subscription in self._drone_subscriptions:
             self.destroy_subscription(subscription)
