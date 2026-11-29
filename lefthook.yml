@@ -18,10 +18,11 @@ pre-commit:
   commands:
     uncrustify:
       glob: "*.{c,cc,cpp,cxx,h,hh,hpp,hxx}"
-      run: pixi run -e lint ament_uncrustify {staged_files}
+      # cpplint still enforces 100 columns outside canonical header guards.
+      run: pixi run -e lint ament_uncrustify --linelength 110 {staged_files}
     cpplint:
       glob: "*.{c,cc,cpp,cxx,h,hh,hpp,hxx}"
-      run: pixi run -e lint ament_cpplint {staged_files}
+      run: pixi run -e lint python scripts/jazzy/cpplint_source_layout.py {staged_files}
     flake8:
       glob: "*.py"
       run: pixi run -e lint ament_flake8 {staged_files}

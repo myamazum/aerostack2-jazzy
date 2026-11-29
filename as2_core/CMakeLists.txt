@@ -130,6 +130,12 @@ install(
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
+  # Keep header-guard namespaces identical in Git checkouts and source archives.
+  set(_as2_cpplint_helper
+    "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/jazzy/cpplint_source_layout.py")
+  if(EXISTS "${_as2_cpplint_helper}")
+    set(ament_cpplint_BIN "${_as2_cpplint_helper}")
+  endif()
   ament_lint_auto_find_test_dependencies()
 
   add_subdirectory(tests)
