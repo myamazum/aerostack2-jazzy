@@ -48,5 +48,6 @@ if ! env PYTHONPATH="$ROOT/as2_python_api${PYTHONPATH:+:$PYTHONPATH}" \
   exit 1
 fi
 python3 -m pytest -q tests/jazzy/static tests/jazzy/ros \
+  as2_user_interfaces/as2_swarm_web_ui/tests \
   --timeout=30 --timeout-method=thread \
   --junitxml="$RESULTS/regression.xml"

@@ -1,0 +1,18 @@
+[package]
+name = "as2_swarm_web_ui"
+publish = false
+
+[package.build]
+backend = { name = "pixi-build-ros", version = "0.7.6.*" }
+
+[package.build.config]
+extra-package-mappings = [{
+  as2_msgs = { conda = [] },
+  "python3-pytest" = { conda = ["pytest"] },
+}]
+
+[package.host-dependencies]
+as2_msgs = { path = "../../as2_msgs" }
+
+[package.run-dependencies]
+as2_msgs = { path = "../../as2_msgs" }
