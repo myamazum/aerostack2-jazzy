@@ -1,0 +1,67 @@
+name: Python API timeout verification
+on:
+  push:
+    branches: [verify-upstream-python-timeouts, main]
+    paths:
+      - as2_python_api/**
+      - .github/workflows/python-api-timeouts.yaml
+  pull_request:
+    branches: [main]
+    paths:
+      - as2_python_api/**
+      - .github/workflows/python-api-timeouts.yaml
+permissions:
+  contents: read
+jobs:
+  api:
+    name: ${{ matrix.distro }} Python API
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: humble
+            geographiclib: libgeographic-dev
+          - distro: jazzy
+            geographiclib: libgeographiclib-dev
+    runs-on: ubuntu-latest
+    container: ros:${{ matrix.distro }}-ros-base
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: src/aerostack2
+      - name: Build dependencies and test the complete Python API on Fast DDS
+        uses: ./src/aerostack2/.github/actions/colcon-build-test
+        env:
+          RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+          ROS_DOMAIN_ID: 81
+        with:
+          distro: ${{ matrix.distro }}
+          build: as2_python_api
+          test: as2_python_api
+          apt-packages: >-
+            ${{ matrix.geographiclib }} python3-pytest-timeout
+            ros-${{ matrix.distro }}-rmw-cyclonedds-cpp
+            ros-${{ matrix.distro }}-rmw-fastrtps-cpp
+      - name: Exercise the real action and control services on Cyclone DDS
+        shell: bash
+        env:
+          RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+          ROS_DOMAIN_ID: 82
+        run: |
+          source /opt/ros/${{ matrix.distro }}/setup.bash
+          source install/setup.bash
+          python3 -m pytest src/aerostack2/as2_python_api/tests/test_behavior_protocol.py \
+            -v --timeout=45 --junitxml=cyclone-protocol.xml
+          colcon test-result --test-result-base build --verbose
+          printf '%s\n' "$GITHUB_SHA" > tested-commit.txt
+      - name: Preserve test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: python-api-${{ matrix.distro }}
+          path: |
+            build/as2_python_api/pytest.xml
+            log/
+            cyclone-protocol.xml
+            tested-commit.txt

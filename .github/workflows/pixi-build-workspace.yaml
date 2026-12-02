@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [humble, jazzy]
+        env: [default, jazzy]
         platform: [linux-64, linux-aarch64, osx-arm64]
         include:
           - platform: linux-64
@@ -29,21 +29,3 @@ jobs:
           pixi-version: v0.83.0
           run-install: false
       - run: pixi install --locked -e ${{ matrix.env }}
-      - name: Check installed Jazzy packages
-        if: matrix.env == 'jazzy'
-        run: pixi run --as-is -e jazzy jazzy-check
-      - name: Run Jazzy protocol regressions
-        if: matrix.env == 'jazzy' && matrix.platform == 'linux-64'
-        timeout-minutes: 30
-        env:
-          AS2_TEST_DOMAIN_ID: '71'
-        run: |
-          pixi install --locked -e jazzy-tests
-          pixi run --as-is -e jazzy-tests jazzy-test
-      - name: Preserve regression reports
-        if: always() && matrix.env == 'jazzy' && matrix.platform == 'linux-64'
-        uses: actions/upload-artifact@v7
-        with:
-          name: pixi-jazzy-test-results
-          path: test-results/
-          if-no-files-found: warn

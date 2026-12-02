@@ -1,35 +1,5 @@
 # Contributing to Aerostack2
 
-## Contributions to this fork
-
-The [aerostack2-jazzy fork](https://github.com/myamazum/aerostack2-jazzy) is maintained
-by [myamazum](https://github.com/myamazum). Its focus is running Aerostack2 with
-ROS 2 Jazzy through Pixi / RoboStack on Ubuntu 22.04 and 24.04 and distributing
-those changes as a patch against an identified revision of upstream `main`.
-Local build and regression verification currently covers Ubuntu 22.04.5;
-Ubuntu 24.04 verification reports are welcome.
-
-Please submit fork-specific fixes and test reports to this repository. Include
-the upstream base commit, Ubuntu and Pixi versions, and the commands and results
-needed to reproduce the issue. See the [setup notes](docs/jazzy/README.md) for the
-existing regression test procedure. When changing the fork, keep its consolidated
-patch and verification notes consistent with the source.
-
-Fork-specific authorship is recorded in the [README credits](README.md#credits)
-and Git commit history. Preserve upstream attribution and license notices, and
-describe the scope of each contributor's changes. Upstream citation information
-continues to credit the original Aerostack2 authors.
-
-Original contributions to this fork use the project's [BSD-3-Clause license](LICENSE).
-When redistributing source, retain the existing copyright notices, license
-conditions, and disclaimer. When redistributing binaries, reproduce those notices,
-conditions, and disclaimer in the accompanying documentation or other materials.
-Do not use upstream copyright holders' or contributors' names to endorse or promote
-derived products without their prior written permission. Third-party code and
-dependencies remain subject to their own licenses; retain their applicable notices.
-
-## Contributions to upstream Aerostack2
-
 Thanks for getting involved! This page explains how to open an issue, a discussion or a pull request. Step-by-step guides are on the website: [opening an issue](https://aerostack2.org/docs/develop/issues) and [opening a pull request](https://aerostack2.org/docs/develop/pull-requests).
 
 Aerostack2 is maintained by a small team, mostly alongside research work. A few minutes reading this page saves everyone time.

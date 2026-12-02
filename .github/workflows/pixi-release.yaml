@@ -7,7 +7,6 @@ on:
 
 jobs:
   publish:
-    if: github.repository == 'aerostack2/aerostack2'
     name: publish-${{ matrix.distro }}-${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
     permissions:
@@ -46,6 +45,7 @@ jobs:
           run-install: false
 
       - name: Build against ${{ matrix.distro }} (distro comes from the default environment)
+        if: matrix.distro != 'humble'
         run: pixi workspace environment add default --feature ${{ matrix.distro }} --force
 
       - name: Publish

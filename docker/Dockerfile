@@ -8,7 +8,6 @@ RUN find /src -type f ! \( -name package.xml -o -name COLCON_IGNORE -o -name AME
 FROM ros:${ROS_DISTRO}-ros-base
 
 ARG ROS_DISTRO
-ARG BUILD_TESTING=ON
 ENV ROS_DISTRO=${ROS_DISTRO}
 ENV AEROSTACK2_WORKSPACE=/root/aerostack2_ws
 ENV AEROSTACK2_PATH=/root/aerostack2_ws/src/aerostack2
@@ -30,12 +29,12 @@ WORKDIR ${AEROSTACK2_WORKSPACE}
 COPY --from=manifests /src ./src/aerostack2
 RUN apt-get update \
     && rosdep update --rosdistro ${ROS_DISTRO} \
-    && rosdep install --from-paths src --ignore-src --rosdistro ${ROS_DISTRO} -y \
+    && rosdep install --from-paths src --ignore-src -y \
     && rm -rf /var/lib/apt/lists/*
 COPY . ./src/aerostack2
 
 RUN . /opt/ros/$ROS_DISTRO/setup.sh \
-    && colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=${BUILD_TESTING}
+    && colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 
 RUN echo "source /opt/ros/$ROS_DISTRO/setup.bash" >> ~/.bashrc \
     && echo "export AEROSTACK2_PATH=$AEROSTACK2_PATH" >> ~/.bashrc \

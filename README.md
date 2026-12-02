@@ -1,5 +1,3 @@
-**English** | [日本語](README.ja.md)
-
 <p align="center">
   <a href="https://aerostack2.org">
     <picture>
@@ -35,62 +33,6 @@ Aerostack2 is an open source framework for developing multi-robot aerial systems
 
 https://github.com/user-attachments/assets/f0dcbd75-bcbb-4bd8-a168-14ee1f9b1481
 
-# Aerostack2 — aerostack2-jazzy fork
-
-## About this fork (added by myamazum)
-
-[myamazum/aerostack2-jazzy](https://github.com/myamazum/aerostack2-jazzy) is maintained
-by [myamazum](https://github.com/myamazum) to run ROS 2 Jazzy through Pixi / RoboStack
-on Ubuntu 22.04 and 24.04. It adds Jazzy defaults, dependency fixes, bounded
-communication waits and regression tests. Earlier local build verification used
-Ubuntu 22.04.5; see [verification notes](docs/jazzy/VERIFICATION.md) for the revision
-and scope of each validation run. Ubuntu 24.04 remains an intended host target.
-
-Upstream `main` is merged through
-[`20009f4b80c5485f669f4d49121973b07a67daca`](https://github.com/aerostack2/aerostack2/commit/20009f4b80c5485f669f4d49121973b07a67daca).
-The [consolidated patch](patch/aerostack2-jazzy-r3.patch) reproduces this fork's
-changes on a clean checkout of that exact commit. Build outputs and local logs
-are excluded. The older r2 patch targeted `19c39730` and is superseded.
-
-```bash
-git apply --check /absolute/path/to/aerostack2-jazzy-r3.patch
-git apply /absolute/path/to/aerostack2-jazzy-r3.patch
-```
-
-This checkout already includes the changes. The fork is maintained independently
-of upstream; attribution does not imply upstream endorsement. Upstream badges
-above describe upstream. Fork CI (`main`):
-[![ROS CI](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/ci.yaml)
-[![Pixi workspace](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/pixi-build-workspace.yaml/badge.svg?branch=main)](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/pixi-build-workspace.yaml)
-[![Jazzy regression](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/jazzy-regression.yaml/badge.svg?branch=main)](https://github.com/myamazum/aerostack2-jazzy/actions/workflows/jazzy-regression.yaml)
-
-Docker and Pixi release publishing is restricted to the upstream repository.
-Build and regression checks do not require publishing credentials.
-
-## Pixi / ROS 2 Jazzy (fork setup)
-
-Use Pixi 0.83.0 or newer in a shell without an apt ROS setup sourced:
-
-```bash
-pixi install --locked
-pixi run --as-is jazzy-check
-pixi run --as-is ros2 pkg prefix as2_core
-pixi shell
-```
-
-Jazzy is the default environment; explicit `jazzy` and `humble` environments are
-available. `ros2 run` and `ros2 launch` are included. For additional protocol tests,
-choose an unused ROS domain:
-
-```bash
-pixi install --locked -e jazzy-tests
-AS2_TEST_DOMAIN_ID=71 pixi run --as-is -e jazzy-tests jazzy-test
-```
-
-Build a local Jazzy Docker image with
-`docker compose -f docker/compose.yaml build jazzy`. See the
-[Jazzy setup and regression notes](docs/jazzy/README.md) for details.
-
 ## Getting started
 
 Follow the [installation guide](https://aerostack2.org/docs/getting-started/installation), then the [quickstart](https://aerostack2.org/docs/getting-started/quickstart) for a first flight.
@@ -98,17 +40,6 @@ Follow the [installation guide](https://aerostack2.org/docs/getting-started/inst
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md), then open an [issue](https://github.com/aerostack2/aerostack2/issues) or a pull request. New features start with an issue, not a pull request. AI-assisted contributions are welcome and must follow the [AI Usage Policy](AI_POLICY.md).
-
-## Credits
-
-Aerostack2 was created by its upstream authors and contributors. Their copyright
-notices and [BSD-3-Clause license](LICENSE) are retained.
-
-**Fork author and maintainer: [myamazum](https://github.com/myamazum).** Fork additions
-cover Pixi/Jazzy adaptation, dependency and communication-timeout fixes, fleet UI,
-tests, documentation and the consolidated patch. Original additions in this fork
-also use BSD-3-Clause. Dependencies retain their own licenses. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for attribution and redistribution requirements.
 
 ## Citation
 

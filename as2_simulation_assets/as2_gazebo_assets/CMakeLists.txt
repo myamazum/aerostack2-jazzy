@@ -257,15 +257,6 @@ if(BUILD_TESTING)
   set(AMENT_LINT_AUTO_FILE_EXCLUDE
     ${LINT_EXCLUDE_FILES}
   )
-  # Keep long canonical guards on one line for cpplint. Its ordinary code
-  # line-length limit remains 100 columns.
-  set(ament_cmake_uncrustify_ADDITIONAL_ARGS MAX_LINE_LENGTH 110)
-  # Keep header-guard namespaces identical in Git checkouts and source archives.
-  set(_as2_cpplint_helper
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/jazzy/cpplint_source_layout.py")
-  if(EXISTS "${_as2_cpplint_helper}")
-    set(ament_cpplint_BIN "${_as2_cpplint_helper}")
-  endif()
   ament_lint_auto_find_test_dependencies()
 
   find_package(ament_cmake_gtest REQUIRED)

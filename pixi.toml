@@ -1,5 +1,4 @@
 [workspace]
-requires-pixi = ">=0.83.0"
 preview = ["pixi-build"]
 authors = ["Alvaro Gaona <alvgaona@gmail.com>"]
 channels = ["conda-forge"]
@@ -17,20 +16,6 @@ version = "1.1.3"
 c_compiler_version = ["22"]
 cxx_compiler_version = ["22"]
 
-[tasks]
-clean = "rm -rf build/ install/ log/"
-test-pkg = "sh -c 'colcon test --packages-up-to \"$0\" --event-handlers console_direct+'"
-test-result = "colcon test-result --verbose"
-# Docker compose wrappers (see docker/compose.yaml)
-"docker:build" = "docker compose -f docker/compose.yaml build jazzy"
-"docker:build-humble" = "docker compose -f docker/compose.yaml build humble"
-"docker:build-nightly" = "docker compose -f docker/compose.yaml --profile nightly build nightly-humble nightly-jazzy"
-"docker:build-jazzy" = "docker compose -f docker/compose.yaml build jazzy"
-"docker:run" = "docker run -it --rm aerostack2/aerostack2:jazzy"
-"docker:run-humble" = "docker run -it --rm aerostack2/aerostack2:humble"
-"docker:pull-humble" = "docker compose -f docker/compose.yaml --profile nightly pull humble nightly-humble"
-"docker:clean" = "sh -c 'docker image rm -f aerostack2/aerostack2:humble aerostack2/aerostack2:humble-nightly aerostack2/aerostack2:jazzy aerostack2/aerostack2:jazzy-nightly || true'"
-
 [dependencies]
 aerostack2 = { path = "./aerostack2" }
 
@@ -40,11 +25,6 @@ channels = ["robostack-jazzy"]
 [feature.jazzy.dependencies]
 ros-jazzy-ros2cli = ">=0.32.8,<0.33"
 ros-jazzy-ros2pkg = ">=0.32.8,<0.33"
-ros-jazzy-ros2run = ">=0.32.8,<0.33"
-ros-jazzy-ros2launch = "*"
-
-[feature.jazzy.tasks]
-jazzy-check = "python scripts/jazzy/check_environment.py"
 
 [feature.humble]
 channels = ["robostack-humble"]
@@ -74,20 +54,8 @@ XML_CATALOG_FILES = "$PIXI_PROJECT_ROOT/.github/schemas/catalog.xml"
 [feature.docs.dependencies]
 doxygen = "==1.18.0"
 
-# Optional tools for the isolated Jazzy protocol regressions.
-[feature.jazzy-tests.dependencies]
-# Jazzy launch_testing still uses the pytest collection hook's removed path argument.
-pytest = ">=8,<9"
-pytest-timeout = ">=2.3,<3"
-ros-jazzy-rosgraph-msgs = "*"
-
-[feature.jazzy-tests.tasks]
-jazzy-test = "bash scripts/jazzy/run_regression.sh"
-
 [environments]
-default = ["jazzy"]
+default = ["humble"]
 jazzy = ["jazzy"]
-jazzy-tests = ["jazzy", "jazzy-tests"]
-humble = ["humble"]
 lint = { features = ["lint"], no-default-feature = true }
 docs = { features = ["docs"], no-default-feature = true }

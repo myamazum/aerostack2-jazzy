@@ -91,4 +91,3 @@ coverage/
 CLAUDE.local.md
 .claude/settings.local.json
 .agents/
-test-results/
