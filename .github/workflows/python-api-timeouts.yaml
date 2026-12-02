@@ -18,7 +18,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        distro: [humble, jazzy]
+        include:
+          - distro: humble
+            geographiclib: libgeographic-dev
+          - distro: jazzy
+            geographiclib: libgeographiclib-dev
     runs-on: ubuntu-latest
     container: ros:${{ matrix.distro }}-ros-base
     timeout-minutes: 40
@@ -36,7 +40,7 @@ jobs:
           build: as2_python_api
           test: as2_python_api
           apt-packages: >-
-            libgeographiclib-dev python3-pytest-timeout
+            ${{ matrix.geographiclib }} python3-pytest-timeout
             ros-${{ matrix.distro }}-rmw-cyclonedds-cpp
             ros-${{ matrix.distro }}-rmw-fastrtps-cpp
       - name: Exercise the real action and control services on Cyclone DDS
