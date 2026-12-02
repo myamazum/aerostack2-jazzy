@@ -49,8 +49,12 @@ def complete_goal(handler, status):
     """Configure an immediately completed goal."""
     result = SimpleNamespace(status=status, result=object())
     goal = MagicMock(accepted=True)
+    goal.get_result_async.return_value.done.return_value = True
+    goal.get_result_async.return_value.exception.return_value = None
     goal.get_result_async.return_value.result.return_value = result
     client = handler._BehaviorHandler__action_client
+    client.send_goal_async.return_value.done.return_value = True
+    client.send_goal_async.return_value.exception.return_value = None
     client.send_goal_async.return_value.result.return_value = goal
     return result
 
@@ -106,4 +110,8 @@ def test_rejected_goal(handler):
 def test_resume_without_owned_goal(handler):
     """A paused behavior started elsewhere has no local result to wait for."""
     handler._BehaviorHandler__status = BehaviorStatus.PAUSED
+    resume_future = handler._BehaviorHandler__resume_client.call_async.return_value
+    resume_future.done.return_value = True
+    resume_future.exception.return_value = None
+    resume_future.result.return_value = SimpleNamespace(success=True)
     assert handler.resume() is False
