@@ -7,6 +7,7 @@ on:
 
 jobs:
   publish:
+    if: github.repository == 'aerostack2/aerostack2'
     name: publish-${{ matrix.distro }}-${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
     permissions:
