@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '.github/workflows/pixi-release.yaml'
   workflow_dispatch:
 
 jobs:
@@ -14,14 +16,12 @@ jobs:
       fail-fast: false
       matrix:
         env: [default, jazzy]
-        platform: [linux-64, linux-aarch64, osx-arm64]
+        platform: [linux-64, linux-aarch64]
         include:
           - platform: linux-64
             runner: ubuntu-latest
           - platform: linux-aarch64
             runner: ubuntu-24.04-arm
-          - platform: osx-arm64
-            runner: macos-15
     steps:
       - uses: actions/checkout@v7
       - uses: prefix-dev/setup-pixi@v0.11.3
